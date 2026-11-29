@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.services.source_file_ingestion import (  # noqa: E402
     _display_commodity_name,
+    _read_source_file,
     _read_source_url,
     _source_identifier,
 )
@@ -29,6 +30,18 @@ class SourceFileIngestionCommodityTests(unittest.TestCase):
     def test_source_identifier_preserves_https_url_for_reprocessing(self) -> None:
         url = "https://example.test/ontario-bids.csv?as_of=2026-11-28"
         self.assertEqual(_source_identifier(url), url)
+
+    def test_read_source_file_delegates_local_workbook_to_reader(self) -> None:
+        path = Path("/tmp/ontario-bids.xlsx")
+        expected = ([{"location": "Chesterville", "commodity": "Corn"}], ["location", "commodity"])
+        with (
+            patch.object(Path, "exists", return_value=True),
+            patch.object(Path, "is_file", return_value=True),
+            patch("app.services.source_file_ingestion._read_multi_sheet_workbook", return_value=expected) as reader,
+        ):
+            self.assertEqual(_read_source_file(path), expected)
+
+        reader.assert_called_once_with(path)
 
     @patch("app.services.source_file_ingestion.requests.get")
     def test_read_source_url_parses_https_csv_without_filesystem_access(self, get: Mock) -> None:
