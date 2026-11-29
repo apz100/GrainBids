@@ -159,7 +159,7 @@ def _read_multi_sheet_workbook_from_dataframes(
         raise ValueError(f"workbook has no readable rows: {source_label}")
     return merged_rows, canonical_headers
 
-    
+
 def _read_multi_sheet_workbook(path: Path) -> tuple[list[dict[str, object]], list[str]]:
     workbook = pd.read_excel(path, sheet_name=None)
     return _read_multi_sheet_workbook_from_dataframes(workbook, source_label=str(path))
