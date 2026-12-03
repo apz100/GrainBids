@@ -188,6 +188,9 @@ def is_benchmark_location_label(location_name: str | None) -> bool:
     tokens = lowered.split()
     if not tokens:
         return False
+    # An explicit average suffix takes precedence over physical-location hints.
+    if tokens[-1] in {"avg", "average"}:
+        return True
     if any(token in _BENCHMARK_WEAK_WORDS for token in tokens):
         if any(hint in lowered for hint in _BENCHMARK_PHYSICAL_HINTS):
             return False
