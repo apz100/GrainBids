@@ -58,10 +58,17 @@ class MarketCanonicalizationTests(unittest.TestCase):
             self.assertTrue(is_benchmark_location_label(label), msg=label)
         self.assertFalse(is_benchmark_location_label("Mitchell"))
 
+    def test_trailing_average_overrides_physical_location_hints(self) -> None:
+        for label in ("Essex County Grain Average", "Essex County Grain Avg."):
+            with self.subTest(label=label):
+                self.assertTrue(is_benchmark_location_label(label))
+
     def test_benchmark_location_labels_keep_physical_locations_false(self) -> None:
         for label in (
             None,
             "Embrun Elevator",
+            "County Road Elevator",
+            "Average Grain Elevator",
             "Prescott Transfer",
             "South Feed Mill",
             "Ayr Town",
